@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5 — Abdullah bin Abbas & Fiqh Shalat</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#E8407A;--orange:#F47B20;--yellow:#F9C21A;
+    --green:#8DC63F;--blue:#29ABE2;--purple:#7B5EA7;
+    --bg:#0E1421;--bg2:#161D2E;--bg3:#1F2942;
+    --text:#F3F5FA;--text2:#8E97B0;--border:rgba(255,255,255,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+  .screen{display:none;min-height:100vh;}
+  .screen.active{display:flex;flex-direction:column;}
+
+  /* TOPBAR */
+  .topbar{background:var(--bg2);border-bottom:1.5px solid var(--border);padding:13px 20px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+  .topbar-brand{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .topbar-title{font-size:13px;font-weight:700;color:var(--text);}
+
+  /* INTRO */
+  #intro{align-items:center;justify-content:center;padding:40px 24px;text-align:center;
+    background:radial-gradient(circle at 20% 20%,rgba(123,94,167,.15) 0%,transparent 50%),
+    radial-gradient(circle at 80% 75%,rgba(41,171,226,.10) 0%,transparent 50%),var(--bg);}
+  .brand{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:24px;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .intro-icon{font-size:72px;margin-bottom:20px;animation:floaty 3s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  .intro-title{font-size:30px;font-weight:800;margin-bottom:10px;line-height:1.2;}
+  .intro-sub{font-size:14px;color:var(--text2);line-height:1.7;max-width:380px;margin:0 auto 28px;}
+  .intro-route{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:32px;flex-wrap:wrap;}
+  .route-chip{background:var(--bg2);border:1.5px solid var(--border);border-radius:20px;
+    padding:7px 16px;font-size:12px;font-weight:600;color:var(--text);}
+  .route-arrow{color:var(--text2);font-size:12px;}
+  .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:16px 36px;border-radius:14px;border:none;
+    background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 28px rgba(123,94,167,.35);transition:all .2s ease;}
+  .btn-primary:hover{transform:translateY(-2px);}
+
+  /* TIMELINE */
+  #timeline{background:linear-gradient(160deg,#0E1421 0%,#1A0A2E 100%);}
+  .tl-body{max-width:720px;margin:0 auto;width:100%;padding:32px 20px 60px;}
+  .tl-heading{text-align:center;margin-bottom:36px;}
+  .tl-heading h2{font-size:24px;font-weight:800;color:#fff;margin-bottom:8px;}
+  .tl-heading p{font-size:13px;color:rgba(255,255,255,.5);line-height:1.6;}
+  .tl-intro-card{background:rgba(123,94,167,.12);border:1.5px solid rgba(123,94,167,.3);
+    border-radius:16px;padding:18px 20px;margin-bottom:28px;}
+  .tl-intro-text{font-size:13px;color:rgba(255,255,255,.75);line-height:1.8;}
+  .tl-intro-text b{color:var(--yellow);}
+
+  .tl-line{position:relative;padding-left:40px;}
+  .tl-line::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,var(--purple),var(--blue),var(--green),var(--yellow),var(--orange),var(--pink));}
+  .tl-item{position:relative;margin-bottom:24px;animation:fadeUp .5s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .tl-dot{position:absolute;left:-34px;top:6px;width:16px;height:16px;border-radius:50%;border:3px solid #0E1421;z-index:1;}
+  .tl-age{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+  .tl-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:16px 18px;}
+  .tl-event{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;}
+  .tl-desc{font-size:13px;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:10px;}
+  .tl-dalil{background:rgba(255,255,255,.05);border-left:3px solid var(--yellow);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;color:rgba(255,255,255,.75);line-height:1.7;font-style:italic;}
+  .tl-dalil b{color:var(--yellow);font-style:normal;}
+
+  .tl-hikmah{background:rgba(249,194,26,.08);border:1.5px solid rgba(249,194,26,.25);
+    border-radius:16px;padding:20px 22px;margin-top:32px;}
+  .tl-hikmah-title{font-size:14px;font-weight:800;color:var(--yellow);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .tl-hikmah-text{font-size:13px;color:rgba(255,255,255,.75);line-height:1.8;}
+  .tl-hikmah-text li{margin-bottom:8px;padding-left:4px;list-style:none;}
+
+  .btn-next-section{display:block;width:100%;margin-top:28px;padding:15px;border-radius:14px;border:none;
+    background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;
+    cursor:pointer;box-shadow:0 8px 28px rgba(41,171,226,.25);transition:all .2s;}
+  .btn-next-section:hover{transform:translateY(-2px);}
+
+  /* FIQH MAP */
+  #fiqh{background:var(--bg);}
+  .map-area{max-width:720px;margin:0 auto;width:100%;padding:28px 20px 60px;}
+  .map-heading{text-align:center;margin-bottom:28px;}
+  .map-heading h2{font-size:22px;font-weight:800;margin-bottom:6px;}
+  .map-heading p{font-size:13px;color:var(--text2);}
+
+  .topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .topic-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:18px;
+    padding:20px;cursor:pointer;transition:all .2s ease;position:relative;overflow:hidden;}
+  .topic-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:opacity .2s;}
+  .topic-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.15);}
+  .topic-card:hover::before{opacity:1;}
+  .topic-card.done{border-color:rgba(141,198,63,.4);background:rgba(141,198,63,.05);}
+  .topic-card.done::before{opacity:1;background:var(--green)!important;}
+  .topic-icon{font-size:28px;margin-bottom:10px;}
+  .topic-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .topic-sub{font-size:11px;color:var(--text2);line-height:1.5;}
+  .topic-check{position:absolute;top:12px;right:14px;font-size:16px;color:var(--green);opacity:0;transition:opacity .2s;}
+  .topic-card.done .topic-check{opacity:1;}
+
+  /* FIQH DETAIL */
+  #fiqhDetail{background:var(--bg);}
+  .detail-header{background:var(--bg2);border-bottom:1.5px solid var(--border);
+    padding:16px 20px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;}
+  .btn-back{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--bg3);color:var(--text);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+  .btn-back:hover{background:var(--border);}
+  .detail-header-info{flex:1;}
+  .detail-header-sub{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);}
+  .detail-header-name{font-size:16px;font-weight:800;}
+
+  .detail-body{max-width:720px;margin:0 auto;width:100%;padding:24px 20px 60px;}
+
+  .content-block{margin-bottom:24px;}
+  .block-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .block-label::before{content:'';display:block;width:4px;height:14px;border-radius:2px;}
+
+  .info-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:18px 20px;}
+  .info-card ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .info-card li{font-size:13px;color:var(--text);line-height:1.7;padding-left:18px;position:relative;}
+  .info-card li::before{content:'✦';position:absolute;left:0;top:0;font-size:11px;}
+
+  .hadits-card{background:rgba(249,194,26,.08);border:1.5px solid rgba(249,194,26,.25);
+    border-radius:14px;padding:16px 18px;margin-bottom:10px;}
+  .hadits-arabic{font-family:'Amiri',serif;font-size:22px;direction:rtl;text-align:right;
+    line-height:2;color:var(--text);margin-bottom:8px;}
+  .hadits-terjemah{font-size:13px;color:var(--text2);line-height:1.7;font-style:italic;margin-bottom:6px;}
+  .hadits-ref{font-size:11px;color:var(--yellow);font-weight:700;}
+
+  .q-disc{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;}
+  .q-disc-level{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:8px;}
+  .lvl-ringan{background:rgba(141,198,63,.15);color:var(--green);}
+  .lvl-sedang{background:rgba(41,171,226,.15);color:var(--blue);}
+  .lvl-menantang{background:rgba(232,64,122,.15);color:var(--pink);}
+  .q-disc-text{font-size:14px;line-height:1.7;color:var(--text);font-weight:500;}
+
+  .guru-toggle{display:flex;align-items:center;gap:8px;background:var(--bg3);
+    border:1.5px dashed rgba(123,94,167,.4);border-radius:10px;padding:9px 13px;
+    cursor:pointer;margin-top:8px;font-size:12px;font-weight:700;color:var(--purple);transition:all .15s;}
+  .guru-toggle:hover{background:rgba(123,94,167,.1);}
+  .guru-toggle .chev{transition:transform .2s;margin-left:auto;}
+  .guru-toggle.open .chev{transform:rotate(180deg);}
+  .guru-content{display:none;margin-top:8px;background:rgba(123,94,167,.08);
+    border:1.5px solid rgba(123,94,167,.25);border-radius:10px;padding:13px 15px;
+    font-size:13px;line-height:1.7;color:var(--text2);}
+  .guru-content.open{display:block;animation:fadeUp .25s ease;}
+  .guru-content b{color:var(--text);}
+
+  .appreciate-card{background:linear-gradient(135deg,rgba(141,198,63,.10),rgba(41,171,226,.06));
+    border:1.5px solid rgba(141,198,63,.3);border-radius:14px;padding:16px 18px;
+    font-size:13px;line-height:1.7;color:var(--text);display:flex;align-items:flex-start;gap:12px;}
+  .appreciate-icon{font-size:22px;flex-shrink:0;}
+
+  .btn-done-topic{width:100%;padding:14px;border-radius:12px;border:none;
+    background:linear-gradient(135deg,var(--green),var(--blue));color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;margin-top:20px;transition:all .2s;
+    box-shadow:0 4px 16px rgba(141,198,63,.25);}
+  .btn-done-topic:hover{transform:translateY(-1px);}
+
+  /* FINISH */
+  #finish{align-items:center;justify-content:center;padding:40px 24px;text-align:center;
+    background:radial-gradient(circle at 30% 30%,rgba(123,94,167,.12) 0%,transparent 45%),
+    radial-gradient(circle at 75% 75%,rgba(41,171,226,.10) 0%,transparent 45%),var(--bg);}
+  .finish-icon{font-size:64px;margin-bottom:16px;animation:floaty 3s ease-in-out infinite;}
+  .finish-title{font-size:28px;font-weight:800;margin-bottom:8px;}
+  .finish-sub{font-size:14px;color:var(--text2);max-width:420px;margin:0 auto 28px;line-height:1.7;}
+  .finish-summary{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;
+    padding:20px;max-width:460px;width:100%;margin-bottom:28px;text-align:left;}
+  .finish-summary-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--text2);margin-bottom:12px;}
+  .finish-item{font-size:13px;line-height:1.7;color:var(--text);margin-bottom:8px;
+    display:flex;gap:8px;align-items:flex-start;}
+  .btn-replay{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;
+    border-radius:14px;border:none;background:linear-gradient(135deg,var(--purple),var(--blue));
+    color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;box-shadow:0 8px 24px rgba(123,94,167,.25);transition:all .2s;}
+  .btn-replay:hover{transform:translateY(-2px);}
+
+  @media(max-width:480px){
+    .intro-title,.finish-title{font-size:24px;}
+    .topic-grid{grid-template-columns:1fr;}
+    .hadits-arabic{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro" class="screen active">
+  <div class="brand">Batas.study · Pertemuan 5</div>
+  <div class="intro-icon">📚</div>
+  <div class="intro-title">Ilmu adalah Cahaya</div>
+  <p class="intro-sub">Hari ini kita akan mengenal Abdullah bin Abbas — sahabat termuda yang menjadi lautan ilmu. Lalu kita dalami pemahaman tentang shalat yang selama ini mungkin kita lewatkan.</p>
+  <div class="intro-route">
+    <div class="route-chip">📖 Timeline Abdullah bin Abbas</div>
+    <div class="route-arrow">→</div>
+    <div class="route-chip">🕌 Fiqh Shalat</div>
+  </div>
+  <button class="btn-primary" onclick="showScreen('timeline')">Mulai →</button>
+</div>
+
+<!-- TIMELINE ABDULLAH BIN ABBAS -->
+<div id="timeline" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">Batas.study</div>
+    <div class="topbar-title">📖 Abdullah bin Abbas</div>
+  </div>
+  <div class="tl-body">
+    <div class="tl-heading">
+      <h2>Abdullah bin Abbas</h2>
+      <p>Sahabat termuda yang menjadi lautan ilmu umat Islam</p>
+    </div>
+
+    <div class="tl-intro-card">
+      <div class="tl-intro-text">
+        Abdullah bin Abbas adalah putra dari Abbas bin Abdul Muthalib — paman Rasulullah ﷺ. Beliau lahir 3 tahun sebelum hijrah, sehingga saat Rasulullah ﷺ wafat, usianya baru sekitar <b>13 tahun</b>. Namun dengan semangat belajar yang luar biasa, beliau tumbuh menjadi salah satu ulama terbesar dalam sejarah Islam — dijuluki <b>"Turjumanul Qur'an"</b> (Penerjemah Al-Qur'an) dan <b>"Hibrul Ummah"</b> (Tinta/Lautan Ilmu Umat).
+      </div>
+    </div>
+
+    <div class="tl-line">
+
+      <div class="tl-item" style="animation-delay:.1s">
+        <div class="tl-dot" style="background:var(--purple)"></div>
+        <div class="tl-age" style="color:var(--purple)">3 Tahun Sebelum Hijrah</div>
+        <div class="tl-card">
+          <div class="tl-event">Kelahiran Abdullah bin Abbas</div>
+          <div class="tl-desc">Abdullah bin Abbas lahir di Makkah sebelum hijrah. Sejak kecil beliau tumbuh dekat dengan Rasulullah ﷺ karena ayahnya, Abbas, adalah paman Nabi.</div>
+          <div class="tl-dalil"><b>Atsar:</b> "Ibnu Abbas lahir di Syi'ib (lembah) sebelum hijrah Nabi ke Madinah." — (Ibnu Hajar, Al-Ishabah)</div>
+        </div>
+      </div>
+
+      <div class="tl-item" style="animation-delay:.2s">
+        <div class="tl-dot" style="background:var(--blue)"></div>
+        <div class="tl-age" style="color:var(--blue)">± 3 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Didoakan Rasulullah ﷺ</div>
+          <div class="tl-desc">Rasulullah ﷺ pernah memeluk Abdullah kecil dan mendoakannya secara khusus. Doa ini menjadi salah satu sebab luar biasanya kecerdasan dan ilmu beliau.</div>
+          <div class="tl-dalil"><b>Hadits:</b> "Ya Allah, faqihkanlah dia dalam agama dan ajarkanlah ia takwil (tafsir Al-Qur'an)." — (HR. Bukhari & Muslim)</div>
+        </div>
+      </div>
+
+      <div class="tl-item" style="animation-delay:.3s">
+        <div class="tl-dot" style="background:var(--green)"></div>
+        <div class="tl-age" style="color:var(--green)">± 10–13 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Semangat Mencari Ilmu dari Para Sahabat</div>
+          <div class="tl-desc">Setelah Rasulullah ﷺ wafat, Abdullah bin Abbas yang masih remaja tidak putus semangat. Beliau mendatangi para sahabat senior satu per satu untuk bertanya dan mencatat ilmu. Beliau bahkan tidur di depan pintu rumah sahabat demi menunggu mereka bangun untuk bisa bertanya.</div>
+          <div class="tl-dalil"><b>Atsar:</b> Ibnu Abbas berkata: "Ketika Rasulullah ﷺ wafat, aku berkata kepada seorang pemuda Anshar: Mari kita bertanya kepada para sahabat Nabi, karena mereka masih banyak hari ini. Pemuda itu berkata: Aku heran denganmu, apakah kamu pikir orang-orang butuh kamu padahal masih banyak sahabat senior?" — (Ibnu Abbas melanjutkan): "Maka aku pun melakukannya sendiri." — (Ad-Darimi)</div>
+        </div>
+      </div>
+
+      <div class="tl-item" style="animation-delay:.4s">
+        <div class="tl-dot" style="background:var(--yellow)"></div>
+        <div class="tl-age" style="color:var(--yellow)">Masa Muda</div>
+        <div class="tl-card">
+          <div class="tl-event">Berguru kepada Umar bin Khattab</div>
+          <div class="tl-desc">Khalifah Umar bin Khattab r.a. sangat mengagumi kecerdasan Abdullah bin Abbas. Beliau sering diajak duduk bersama para sahabat senior dalam majelis ilmu dan diminta pendapatnya, meskipun usianya jauh lebih muda.</div>
+          <div class="tl-dalil"><b>Atsar:</b> Umar r.a. berkata tentang Ibnu Abbas: "Ni'mal tarjumanul Quran Ibnu Abbas." — "Sebaik-baik penerjemah Al-Qur'an adalah Ibnu Abbas." — (Al-Hakim)</div>
+        </div>
+      </div>
+
+      <div class="tl-item" style="animation-delay:.5s">
+        <div class="tl-dot" style="background:var(--orange)"></div>
+        <div class="tl-age" style="color:var(--orange)">Dewasa</div>
+        <div class="tl-card">
+          <div class="tl-event">Menjadi Rujukan Tafsir Al-Qur'an</div>
+          <div class="tl-desc">Abdullah bin Abbas tumbuh menjadi ulama tafsir terbesar di zamannya. Majelis ilmunya selalu penuh sesak dengan para penuntut ilmu. Beliau menguasai tafsir, fiqh, bahasa Arab, sejarah, dan banyak bidang ilmu lainnya.</div>
+          <div class="tl-dalil"><b>Atsar:</b> "Ibnu Abbas duduk mengajar, dan orang-orang mengelilinginya. Ia membahas tafsir Al-Qur'an, fiqh, hadits, bahasa Arab, dan syair pada hari yang sama." — (Az-Zuhri)</div>
+        </div>
+      </div>
+
+      <div class="tl-item" style="animation-delay:.6s">
+        <div class="tl-dot" style="background:var(--pink)"></div>
+        <div class="tl-age" style="color:var(--pink)">68 H / ± 619 M</div>
+        <div class="tl-card">
+          <div class="tl-event">Wafat di Thaif</div>
+          <div class="tl-desc">Abdullah bin Abbas wafat di Thaif pada usia sekitar 70 tahun. Beliau meninggalkan warisan ilmu yang luar biasa — ribuan hadits dan tafsir yang masih menjadi rujukan ulama hingga hari ini.</div>
+          <div class="tl-dalil"><b>Atsar:</b> Muhammad bin Ali berkata: "Ketika Ibnu Abbas wafat, ada burung putih besar yang datang dan masuk ke dalam kafannya, lalu tidak keluar lagi." — (Ibnu Saad, At-Thabaqat)</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tl-hikmah">
+      <div class="tl-hikmah-title">💡 Hikmah dari Kisah Abdullah bin Abbas</div>
+      <div class="tl-hikmah-text">
+        <ul>
+          <li>📚 <b>Ilmu tidak mengenal usia</b> — Abdullah bin Abbas sudah menjadi rujukan ulama sejak remaja karena kesungguhannya belajar.</li>
+          <li>🚪 <b>Kesungguhan mengalahkan bakat</b> — beliau rela tidur di depan pintu rumah sahabat demi mendapatkan ilmu. Tidak ada ilmu yang datang dengan santai.</li>
+          <li>🤲 <b>Doa adalah kunci</b> — doa Rasulullah ﷺ untuknya menjadi sebab keberkahan ilmunya. Ini mengajarkan kita untuk selalu berdoa sebelum belajar.</li>
+          <li>✨ <b>Ilmu adalah warisan terbaik</b> — harta bisa habis, tapi ilmu yang bermanfaat terus mengalir pahalanya bahkan setelah kita wafat.</li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="btn-next-section" onclick="showScreen('fiqh')">Lanjut ke Fiqh Shalat 🕌 →</button>
+  </div>
+</div>
+
+<!-- FIQH MAP -->
+<div id="fiqh" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">Batas.study</div>
+    <div class="topbar-title">🕌 Fiqh Shalat</div>
+  </div>
+  <div class="map-area">
+    <div class="map-heading">
+      <h2>Eksplorasi Fiqh Shalat</h2>
+      <p>Klik tiap topik untuk menjelajahinya satu per satu</p>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+</div>
+
+<!-- FIQH DETAIL -->
+<div id="fiqhDetail" class="screen">
+  <div class="detail-header">
+    <button class="btn-back" onclick="showScreen('fiqh')">←</button>
+    <div class="detail-header-info">
+      <div class="detail-header-sub" id="detailSub"></div>
+      <div class="detail-header-name" id="detailName"></div>
+    </div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<!-- FINISH -->
+<div id="finish" class="screen">
+  <div class="finish-icon">🌟</div>
+  <div class="finish-title">MasyaAllah, Kenzo!</div>
+  <p class="finish-sub">Hari ini kita sudah mengenal Abdullah bin Abbas dan mendalami fiqh shalat yang selama ini mungkin kita lewatkan. Semoga ilmu ini menjadi cahaya! ✨</p>
+  <div class="finish-summary">
+    <div class="finish-summary-title">Yang Sudah Kita Pelajari</div>
+    <div class="finish-item"><span>📖</span> Abdullah bin Abbas — dari remaja biasa menjadi lautan ilmu umat Islam</div>
+    <div class="finish-item"><span>⚖️</span> Hukum shalat bagi laki-laki dan ancaman bagi yang meninggalkannya</div>
+    <div class="finish-item"><span>📜</span> Hadits-hadits penting tentang keutamaan shalat</div>
+    <div class="finish-item"><span>🤲</span> Adab dan kekhusyuan dalam shalat</div>
+    <div class="finish-item"><span>✨</span> Sunnah-sunnah shalat yang sering terlupakan</div>
+    <div class="finish-item"><span>⚠️</span> Kekeliruan umum masyarakat dalam perihal shalat</div>
+  </div>
+  <button class="btn-replay" onclick="restart()">🔄 Ulangi Lagi</button>
+</div>
+
+<script>
+const topics = [
+  {
+    id:0, icon:'⚖️', name:'Hukum Shalat bagi Laki-laki', color:'#E8407A',
+    dim:'Wajib & Konsekuensinya',
+    points:[
+      'Shalat 5 waktu hukumnya <b>fardhu ain</b> — wajib bagi setiap Muslim yang sudah baligh, berakal, dan suci.',
+      'Shalat berjamaah di masjid bagi laki-laki hukumnya <b>sunnah muakkad</b> menurut mayoritas ulama, namun sebagian ulama (seperti Imam Ahmad) menyebut <b>wajib</b>.',
+      'Keutamaan shalat berjamaah: <b>27 derajat</b> lebih utama dibanding shalat sendirian.',
+      'Orang yang meninggalkan shalat dengan sengaja tanpa udzur syar\'i: para ulama berbeda pendapat — sebagian menyatakan <b>kafir</b>, sebagian menyatakan <b>fasik besar</b>.',
+      'Batas usia wajib shalat: anak diperintahkan shalat sejak <b>7 tahun</b> dan dipukul (dengan ringan) jika meninggalkannya di usia <b>10 tahun</b>.',
+    ],
+    haditsList:[
+      { arabic:'الصَّلَاةُ عِمَادُ الدِّينِ', terjemah:'"Shalat adalah tiang agama."', ref:'HR. Al-Baihaqi' },
+      { arabic:'أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ الصَّلَاةُ', terjemah:'"Pertama yang akan dihisab dari seorang hamba pada hari kiamat adalah shalatnya."', ref:'HR. An-Nasai, dishahihkan Al-Albani' },
+    ],
+    questions:[
+      { level:'ringan', text:'Menurut Kenzo, kenapa shalat disebut "tiang agama"? Apa yang terjadi kalau tiangnya roboh?' },
+      { level:'sedang', text:'Shalat berjamaah nilainya 27 kali lebih besar dari shalat sendirian. Tapi banyak orang memilih shalat sendirian karena "lebih praktis". Menurut Kenzo, apa yang salah dari cara berpikir ini?' },
+      { level:'menantang', text:'Ulama berbeda pendapat tentang hukum meninggalkan shalat — ada yang bilang kafir, ada yang bilang fasik. Apa hikmah di balik perbedaan pendapat yang sekeras ini?',
+        guru:'Arahkan Kenzo bahwa perbedaan pendapat ini justru menunjukkan betapa seriusnya kedudukan shalat dalam Islam. Bahkan ulama yang "hanya" menyebut fasik pun menganggapnya dosa besar yang sangat berbahaya. Ini bukan soal siapa yang benar, tapi soal: <b>seberapa penting shalat di mata Allah sampai ulama sekaliber mereka berdebat sekeras ini?</b>' },
+    ],
+    appreciate:'Shalat adalah waktu kita "berbicara langsung" dengan Allah — sebuah privilege luar biasa yang sering kita sia-siakan 🤲'
+  },
+  {
+    id:1, icon:'📜', name:'Hadits tentang Shalat', color:'#F47B20',
+    dim:'Dalil & Keutamaan',
+    points:[
+      'Shalat adalah <b>mi\'raj-nya orang beriman</b> — momen terdekat seorang hamba dengan Allah.',
+      'Shalat mencegah perbuatan keji dan mungkar — QS. Al-Ankabut: 45.',
+      'Orang yang shalatnya bagus, seluruh amalnya bagus. Orang yang shalatnya rusak, seluruh amalnya rusak.',
+      'Shalat di awal waktu adalah amalan yang paling dicintai Allah.',
+      'Berwudhulah dengan sempurna, maka dosa-dosa kecil akan gugur bersama tetesan air wudhu.',
+    ],
+    haditsList:[
+      { arabic:'أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ', terjemah:'"Saat seorang hamba paling dekat dengan Tuhannya adalah ketika ia sedang sujud."', ref:'HR. Muslim' },
+      { arabic:'أَيُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: الصَّلَاةُ عَلَى وَقْتِهَا', terjemah:'"Amalan apa yang paling dicintai Allah?" Beliau menjawab: "Shalat di awal waktunya."', ref:'HR. Bukhari & Muslim' },
+    ],
+    questions:[
+      { level:'ringan', text:'"Saat seorang hamba paling dekat dengan Allah adalah ketika sujud." Menurut Kenzo, apa yang sebaiknya kita lakukan saat sujud selain membaca tasbih?' },
+      { level:'sedang', text:'Shalat disebut bisa mencegah perbuatan keji dan mungkar (QS. Al-Ankabut: 45). Tapi kenyataannya ada orang yang shalat tapi masih berbuat buruk. Menurut Kenzo, kenapa bisa begitu?' },
+      { level:'menantang', text:'"Orang yang shalatnya bagus, seluruh amalnya bagus." Apakah ini berarti kita tidak perlu memperbaiki amalan lain selain shalat dulu?',
+        guru:'Arahkan Kenzo bahwa ini adalah <b>sebab-akibat</b>, bukan urutan prioritas. Shalat yang bagus (khusyu, tepat waktu, berjamaah) akan <b>memancarkan kebaikan</b> ke seluruh aspek hidup — karena shalat yang benar akan membentuk karakter. Tapi ini bukan alasan untuk mengabaikan amalan lain. Analoginya: jantung yang sehat membuat seluruh tubuh sehat, tapi bukan berarti kita tidak perlu merawat organ lain.' },
+    ],
+    appreciate:'Setiap sujud adalah momen privat antara kamu dan Allah — gunakan sebaik-baiknya ✨'
+  },
+  {
+    id:2, icon:'🤲', name:'Adab & Kekhusyuan dalam Shalat', color:'#8DC63F',
+    dim:'Adab & Khusyu',
+    points:[
+      '<b>Khusyu</b> adalah ruh shalat — shalat tanpa khusyu seperti tubuh tanpa nyawa.',
+      'Tidak menoleh ke kiri-kanan saat shalat — ini adalah "colong-colongan" setan dari shalat kita.',
+      'Merapatkan dan meluruskan shaf (dalam shalat berjamaah) — ini bagian dari menyempurnakan shalat.',
+      'Tidak terburu-buru dalam setiap gerakan — thuma\'ninah (tenang) adalah rukun shalat.',
+      'Memakai pakaian terbaik saat shalat — kita sedang menghadap Allah, Raja segala raja.',
+      'Memperhatikan arah kiblat dengan benar sebelum shalat.',
+    ],
+    haditsList:[
+      { arabic:'إِنَّ أَسْرَقَ النَّاسِ مَنْ سَرَقَ صَلَاتَهُ', terjemah:'"Sesungguhnya sejahat-jahat pencuri adalah yang mencuri shalatnya sendiri." Para sahabat bertanya: "Bagaimana mencuri shalatnya?" Beliau menjawab: "Ia tidak menyempurnakan ruku dan sujudnya."', ref:'HR. Ahmad, dishahihkan Al-Albani' },
+    ],
+    questions:[
+      { level:'ringan', text:'Rasulullah ﷺ menyebut orang yang tidak thuma\'ninah dalam shalat sebagai "pencuri terburuk". Menurut Kenzo, kenapa istilahnya "mencuri"?' },
+      { level:'sedang', text:'Khusyu sering hilang karena pikiran kemana-mana saat shalat. Apa saja yang menurut Kenzo bisa membantu seseorang untuk lebih khusyu?' },
+      { level:'menantang', text:'Bayangkan kamu dipanggil menghadap Presiden atau raja. Kamu pasti sangat mempersiapkan diri — pakaian, sikap, kata-kata. Dalam shalat kita menghadap Allah yang jauh lebih agung. Kenapa justru sering kita hadapi dengan santai dan tidak siap?',
+        guru:'Ini adalah pertanyaan muhasabah (introspeksi). Tidak ada jawaban "salah" — biarkan Kenzo merenungkan dan mengungkapkan jawabannya sendiri. Tujuannya bukan menghakimi tapi <b>membangun kesadaran</b> bahwa ada "gap" antara pemahaman kita tentang keagungan Allah dan cara kita menghadap-Nya dalam shalat. Ini adalah langkah awal menuju kekhusyuan.' },
+    ],
+    appreciate:'Shalat yang khusyu adalah shalat yang kita benar-benar "hadir" di dalamnya — bukan hanya tubuhnya, tapi juga hati dan pikirannya 🌟'
+  },
+  {
+    id:3, icon:'✨', name:'Sunnah-sunnah dalam Shalat', color:'#29ABE2',
+    dim:'Sunnah & Amalan Tambahan',
+    points:[
+      '<b>Shalat sunnah rawatib</b> — shalat sunnah yang mengiringi shalat fardhu. Sangat dianjurkan karena menambal kekurangan shalat wajib.',
+      '<b>Shalat Dhuha</b> — shalat sunnah di pagi hari (setelah matahari naik setinggi tombak). Rasulullah ﷺ sangat menganjurkannya.',
+      '<b>Shalat Tahajud</b> — shalat malam yang Allah sebut sebagai "kedudukan yang terpuji" (QS. Al-Isra: 79).',
+      '<b>Membaca doa setelah shalat</b> — dzikir dan doa setelah shalat adalah "penutup" yang menyempurnakan shalat.',
+      '<b>Shalat di awal waktu</b> — amalan yang paling dicintai Allah menurut hadits shahih.',
+      '<b>Shalat sunnah 2 rakaat sebelum Subuh</b> — Rasulullah ﷺ tidak pernah meninggalkannya bahkan dalam safar.',
+    ],
+    haditsList:[
+      { arabic:'رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا', terjemah:'"Dua rakaat sunnah fajar (sebelum Subuh) lebih baik dari dunia dan seisinya."', ref:'HR. Muslim' },
+    ],
+    questions:[
+      { level:'ringan', text:'"Dua rakaat sunnah fajar lebih baik dari dunia dan seisinya." Menurut Kenzo, apa artinya pernyataan ini secara nyata dalam kehidupan sehari-hari?' },
+      { level:'sedang', text:'Shalat sunnah rawatib berfungsi "menambal" kekurangan shalat wajib. Menurut Kenzo, apa artinya ini — apakah shalat wajib kita selalu punya kekurangan?' },
+      { level:'menantang', text:'Kalau shalat sunnah pahalanya sebesar itu, kenapa banyak orang (termasuk mungkin kita) sering meninggalkannya? Apa yang sebenarnya terjadi pada skala prioritas kita?',
+        guru:'Ini pertanyaan tentang <b>skala prioritas dan kesadaran nilai</b>. Arahkan Kenzo bahwa kita sering meninggalkan yang sunnah bukan karena tidak mau, tapi karena belum benar-benar <b>merasakan nilainya</b>. Analoginya: kalau seseorang menawarkan uang miliaran dengan hanya melakukan sesuatu yang kecil, kita pasti langsung mau. Shalat sunnah adalah tawaran "keuntungan" yang jauh lebih besar dari itu — tapi kita belum cukup "percaya" sehingga belum cukup termotivasi.' },
+    ],
+    appreciate:'Shalat sunnah adalah bonus pahala yang Allah siapkan untuk kita — sayang sekali kalau tidak diambil 🎁'
+  },
+  {
+    id:4, icon:'⚠️', name:'Kekeliruan Umum tentang Shalat', color:'#7B5EA7',
+    dim:'Koreksi & Muhasabah',
+    points:[
+      '<b>Shalat terburu-buru (naqrul ghurob)</b> — mematuk seperti burung gagak. Tidak ada thuma\'ninah, tidak sah shalatnya menurut banyak ulama.',
+      '<b>Meninggalkan shalat berjamaah tanpa udzur</b> — padahal keutamaannya 27 kali lipat dibanding shalat sendirian.',
+      '<b>Tidak memperhatikan bacaan</b> — shalat tapi tidak tahu artinya, tidak meresapi maknanya.',
+      '<b>Menunda shalat hingga habis waktu</b> — ini termasuk dosa besar karena shalat punya waktu yang Allah tentukan.',
+      '<b>Shalat tapi tidak mengubah perilaku</b> — shalat seharusnya mencegah kemungkaran, jika tidak ada perubahan perlu evaluasi kualitas shalat.',
+      '<b>Meninggalkan sunnah rawatib</b> — banyak yang anggap tidak penting, padahal Rasulullah ﷺ sangat menjaganya.',
+    ],
+    haditsList:[
+      { arabic:'إِنَّ الرَّجُلَ لَيَنْصَرِفُ وَمَا كُتِبَ لَهُ إِلَّا عُشْرُ صَلَاتِهِ', terjemah:'"Sesungguhnya ada seseorang yang selesai shalat namun yang tercatat untuknya hanyalah sepersepuluh dari shalatnya."', ref:'HR. Abu Dawud, dishahihkan Al-Albani' },
+    ],
+    questions:[
+      { level:'ringan', text:'Bayangkan kamu kerja keras seharian, tapi ternyata yang dihitung hanya 1/10-nya. Bagaimana perasaanmu? Nah, itulah yang terjadi pada shalat yang tidak khusyu menurut hadits tadi.' },
+      { level:'sedang', text:'Dari 6 kekeliruan di atas, mana yang menurut Kenzo paling sering terjadi di sekitar kita? Kenapa?' },
+      { level:'menantang', text:'Kalau shalat yang tidak sempurna pahalanya bisa hanya 1/10 — apakah itu berarti kita harus khawatir? Atau justru harusnya memotivasi kita? Bagaimana cara berpikir yang benar tentang ini?',
+        guru:'Arahkan Kenzo ke keseimbangan antara <b>khauf (takut) dan raja\' (harap)</b>. Hadits ini bukan untuk membuat kita putus asa, tapi untuk memotivasi kita meningkatkan kualitas shalat. Allah Maha Pengampun dan Maha Mengetahui niat kita. Yang penting adalah <b>terus berusaha memperbaiki</b>, bukan menyerah karena merasa tidak sempurna. Analoginya: kalau kamu tahu ujianmu dinilai ketat, kamu belajar lebih keras — bukan malah tidak ikut ujian.' },
+    ],
+    appreciate:'Mengetahui kekeliruan bukan untuk membuat kita malu, tapi untuk menjadi lebih baik — itulah semangat seorang Muslim sejati ⚡'
+  },
+];
+
+let visited = new Set();
+let currentTopic = null;
+
+function renderTopicGrid(){
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  topics.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (visited.has(t.id) ? ' done' : '');
+    card.style.setProperty('--tc', t.color);
+    card.style.cssText += `--tc:${t.color}`;
+    card.querySelector && null;
+    card.innerHTML = `
+      <div class="topic-check">✓</div>
+      <div class="topic-icon">${t.icon}</div>
+      <div class="topic-name">${t.name}</div>
+      <div class="topic-sub">${t.dim}</div>
+    `;
+    card.style.cssText = card.style.cssText;
+    // set border color on hover via JS
+    card.onmouseenter = () => { if(!visited.has(t.id)) card.style.borderColor = t.color+'66'; };
+    card.onmouseleave = () => { if(!visited.has(t.id)) card.style.borderColor = ''; };
+    card.querySelector('.topic-check').style.color = t.color;
+    // set top bar color
+    card.style.setProperty('--bar', t.color);
+    const style = document.createElement('style');
+    card.onclick = () => openTopic(t.id);
+    grid.appendChild(card);
+
+    // inject ::before color via inline workaround
+    card.addEventListener('mouseenter', () => {
+      if(!visited.has(t.id)){
+        card.style.borderColor = t.color + '88';
+      }
+    });
+    card.addEventListener('mouseleave', () => {
+      if(!visited.has(t.id)) card.style.borderColor = '';
+    });
+
+    // draw top accent
+    const accent = document.createElement('div');
+    accent.style.cssText = `position:absolute;top:0;left:0;right:0;height:3px;border-radius:18px 18px 0 0;background:${t.color};opacity:${visited.has(t.id)?1:0};transition:opacity .2s;`;
+    accent.className = 'topic-accent';
+    card.insertBefore(accent, card.firstChild);
+    card.addEventListener('mouseenter', () => accent.style.opacity = '1');
+    card.addEventListener('mouseleave', () => { if(!visited.has(t.id)) accent.style.opacity = '0'; });
+  });
+
+  if(visited.size === topics.length){
+    const btn = document.createElement('button');
+    btn.className = 'btn-next-section';
+    btn.style.cssText = 'margin-top:20px;grid-column:1/-1;';
+    btn.textContent = 'Selesai — Lihat Rangkuman 🎉';
+    btn.onclick = () => showScreen('finish');
+    grid.appendChild(btn);
+  }
+}
+
+function openTopic(id){
+  currentTopic = id;
+  const t = topics[id];
+  document.getElementById('detailSub').textContent = `Topik ${id+1} · ${t.dim}`;
+  document.getElementById('detailName').textContent = `${t.icon} ${t.name}`;
+
+  let html = '';
+
+  // Points
+  html += `<div class="content-block">
+    <div class="block-label" style="color:${t.color}"><span style="background:${t.color}"></span>Poin Utama</div>
+    <div class="info-card"><ul>${t.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+  </div>`;
+
+  // Hadits
+  if(t.haditsList && t.haditsList.length){
+    html += `<div class="content-block">
+      <div class="block-label" style="color:${t.color}"><span style="background:${t.color}"></span>Hadits & Dalil</div>
+      ${t.haditsList.map(h=>`
+        <div class="hadits-card">
+          <div class="hadits-arabic">${h.arabic}</div>
+          <div class="hadits-terjemah">${h.terjemah}</div>
+          <div class="hadits-ref">${h.ref}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  // Questions
+  html += `<div class="content-block">
+    <div class="block-label" style="color:${t.color}"><span style="background:${t.color}"></span>Pertanyaan Diskusi</div>
+    ${t.questions.map(q=>`
+      <div class="q-disc">
+        <div class="q-disc-level lvl-${q.level}">${{ringan:'Ringan',sedang:'Sedang',menantang:'Menantang'}[q.level]}</div>
+        <div class="q-disc-text">${q.text}</div>
+        ${q.guru ? `
+          <div class="guru-toggle" onclick="toggleGuru(this)">🧑‍🏫 Catatan untuk Guru <span class="chev">▾</span></div>
+          <div class="guru-content">${q.guru}</div>
+        ` : ''}
+      </div>
+    `).join('')}
+  </div>`;
+
+  // Appreciate
+  html += `<div class="content-block">
+    <div class="block-label" style="color:var(--green)"><span style="background:var(--green)"></span>Renungan</div>
+    <div class="appreciate-card"><div class="appreciate-icon">🤲</div><div>${t.appreciate}</div></div>
+  </div>`;
+
+  html += `<button class="btn-done-topic" onclick="completeTopic(${id})">Selesai & Kembali ke Peta ✓</button>`;
+
+  document.getElementById('detailBody').innerHTML = html;
+  showScreen('fiqhDetail');
+  window.scrollTo(0,0);
+}
+
+function completeTopic(id){
+  visited.add(id);
+  showScreen('fiqh');
+  renderTopicGrid();
+}
+
+function toggleGuru(el){
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='fiqh') renderTopicGrid();
+  window.scrollTo(0,0);
+}
+
+function restart(){
+  visited.clear();
+  showScreen('intro');
+}
+
+renderTopicGrid();
+</script>
+</body>
+</html>
